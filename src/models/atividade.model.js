@@ -1,22 +1,30 @@
-export default (sequelize, DataTypes) => {
-  const Activity = sequelize.define('Activity', {
-    type: {
+import { DataTypes } from "sequelize";
+import sequelize from "../config/database.js";
+
+const Atividade = sequelize.define(
+  'Atividade', {
+    tipo: {
       type: DataTypes.ENUM('corrida', 'caminhada', 'trilha'),
       allowNull: false,
-    },
-    distance: { type: DataTypes.FLOAT, allowNull: false }, // metros
-    duration: { type: DataTypes.INTEGER, allowNull: false }, // minutos
-    calories: { type: DataTypes.FLOAT, allowNull: false },
+  },
+
+    distancia_percorrida: {
+    type: DataTypes.INTEGER,
+    allowNull: false, 
+  },
+
+  duracao_atividade: {
+    type: DataTypes.INTEGER,
+  allowNull: false,
+  },
+
+  quantidade_calorias: {
+    type: DataTypes.INTEGER,
+    allowNull: false }, 
+    
   }, {
     tableName: 'atividades',
     timestamps: true,
   });
 
-  Activity.associate = (models) => {
-    Activity.belongsTo(models.User, { foreignKey: 'userId' });
-    Activity.hasMany(models.Like, { foreignKey: 'activityId' });
-    Activity.hasMany(models.Comment, { foreignKey: 'activityId' });
-  };
-
-  return Activity;
-};
+  export default Atividade;

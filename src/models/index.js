@@ -1,20 +1,23 @@
-import sequelize from '../config/database.js';
+import sequelize from "../config/database.js";
+import Usuario from "./usuario.model.js";
+import Atividade from "./atividade.model.js";
+import Curtida from "./curtida.model.js";
+import Comentario from "./comentario.model.js";
 
-import Usuario from './usuario.model.js';
-import Atividade from './atividade.model.js';
-import Curtida from './curtida.model.js';
-import Comentario from './comentario.model.js';
 
-const db = {};
-db.Usuario = Usuario;
-db.Atividade = Atividade;
-db.Curtida = Curtida;
-db.Comentario = Comentario;
+Usuario.hasMany(Atividade, {foreignKey: 'usuario_id'});
+Atividade.belongsTo(Usuario, {foreignKey: 'empresa_id'});
 
-Object.values(db).forEach((model) => {
-  if (model.associate) model.associate(db);
-});
+Atividade.hasMany(Curtida, {foreignKey: 'atividade_id', onDelete: 'CASCADE'});
+Curtida.belongsTo(Atividade, {foreignKey: 'atividade_id'});
 
-db.sequelize = sequelize;
+Atividade.hasMany(Comentario, {foreignKey: 'atividade_id', onDelete: 'CASCADE'});
+Comentario.belongsTo(Atividade, {foreignKey: 'atividade_id'});
 
-export default db;
+Usuario.hasMany(Curtida, {foreignKey: 'usuario_id'});
+Curtida.belongsTo(Usuario, {foreignKey: 'usuario_id'});
+
+Usuario.hasMany(Comentario, {foreignKey: 'usuario_id'});
+Comentario.belongsTo(Usuario, { foreignKey: 'usuario_id'});
+
+export {sequelize, Usuario, Atividade, Comentario, Curtida };

@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import { toggle } from '../controllers/curtida.controller.js';
-import auth from '../middlewares/auth.middleware.js';
+import { requireAuth } from '../middlewares/auth.middleware.js';
 
 const router = Router();
-router.post('/:activityId', auth, toggle);
+router.post('/:activityId/toggle', requireAuth, toggle);
 
 export default router;

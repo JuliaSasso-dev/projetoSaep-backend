@@ -1,19 +1,26 @@
-import db from '../models/index.js';
-
-const { Like } = db;
+// src/controllers/curtida.controller.js
+import { Curtida, Atividade } from '../models/index.js';
 
 export const toggle = async (req, res) => {
-  const { activityId } = req.params;
-  const userId = req.userId;
+  const { atividadeId } = req.params;
+  const usuarioId = req.usuarioId; // preenchido pelo middleware requireAuth
 
-  const existing = await Like.findOne({ where: { userId, activityId } });
+  const existente = await Curtida.findOne({
+    where: { usuario_id: usuarioId, atividade_id: atividadeId },
+  });
 
-  if (existing) {
-    await existing.destroy();
+  if (existente) {
+    // já tinha curtido -> descurtir (regra 3.3/3.4)
+    await existente.destroy();
   } else {
-    await Like.create({ userId, activityId });
+    // não tinha curtido -> curtir (regra 3)
+    await Curtida.create({ usuario_id: usuarioId, atividade_id: atividadeId });
   }
 
-  const count = await Like.count({ where: { activityId } });
-  res.json({ liked: !existing, likesCount: count });
+  // regra 3.6: retorna o total atualizado, já refletindo a persistência
+  const totalCurtidas = await Curtida.count({
+    where: { atividade_id: atividadeId },
+  });
+
+  res.json({ curtiu: !existente, totalCurtidas });
 };

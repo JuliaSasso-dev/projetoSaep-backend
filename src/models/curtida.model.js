@@ -1,19 +1,13 @@
-export default (sequelize, DataTypes) => {
-  const Like = sequelize.define('Like', {
-    userId: { type: DataTypes.INTEGER, allowNull: false },
-    activityId: { type: DataTypes.INTEGER, allowNull: false },
-  }, {
-    tableName: 'curtidas',
-    timestamps: true,
-    indexes: [
-      { unique: true, fields: ['userId', 'activityId'] },
-    ],
-  });
+import { DataTypes } from "sequelize";
+import sequelize from "../config/database.js";
 
-  Like.associate = (models) => {
-    Like.belongsTo(models.User, { foreignKey: 'userId' });
-    Like.belongsTo(models.Activity, { foreignKey: 'activityId' });
-  };
+const Curtida = sequelize.define('Curtida', {}, {
+  tableName: 'curtidas',
+  timestamps: true,
+  indexes: [
+    {unique: true, fields: [
+      'atividade_id', 'usuario_id'] },
+  ],
+});
 
-  return Like;
-};
+export default Curtida;

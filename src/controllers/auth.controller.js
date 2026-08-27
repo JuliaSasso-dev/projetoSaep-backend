@@ -1,27 +1,36 @@
 import bcrypt from 'bcrypt';
 import jwt from 'jsonwebtoken';
-import db from '../models/index.js';
+import { Usuario } from '../models/index.js';
 
-const { User } = db;
+export async function login(req, res) {
+  const { email, senha } = req.body;
 
-export const login = async (req, res) => {
-  const { email, password } = req.body;
-
-  if (!email || !password) {
-    return res.status(400).json({
-      field: !email ? 'email' : 'password',
-      message: 'email ou senha obrigatório',
-    });
+  if (!email || !senha) {
+    return res.status(400).json({erro: 'email ou senha obrigatório'});
   }
 
-  const user = await User.findOne({ where: { email } });
-  if (!user || !(await bcrypt.compare(password, user.password))) {
-    return res.status(401).json({ message: 'email ou senha incorreta' });
+  const usuario = await Usuario.findOne({ where: {email}});
+  if (!usuario) {
+    return res.status(401).json({erro: 'email ou senha incorreta'});
   }
 
-  const token = jwt.sign({ id: user.id }, process.env.JWT_SECRET, { expiresIn: '2h' });
-  res.json({
+  const senhaConfere = await bcrypt.compare(senha, usuario.senha);
+  if(!senhaConfere) {
+    return res.status(401).json({erro: 'email ou senha incorreta'});
+  }
+
+  const token = jwt.sign(
+    {id: usuario.id},
+    process.env.JWT_SECRET,
+    {expiresIn: process.env.JWT_EXPIRES_IN}
+  );
+
+  return res.json({
     token,
-    user: { id: user.id, name: user.name, profileImage: user.profileImage },
+    usuario: {
+      id: usuario.id,
+      nome: usuario.nome,
+      foto_perfil: usuario.foto_perfil,
+    },
   });
-};
+}

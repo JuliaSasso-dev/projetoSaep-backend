@@ -18,15 +18,19 @@ const Usuario = sequelize.define(
             },
         },
         
-    senha: {
-        type: DataTypes.STRING,
-        allowNull: false,
-    },
-    },
-    {
+
+        nome_usuario: {type: DataTypes.STRING, 
+            allowNull: false,
+            unique: true },
+            imagem: {type: DataTypes.STRING},
+            senha: {type: DataTypes.STRING,
+                allowNull: false },
+        }, {
+
+    
         tableName: 'usuarios',
         timestamps: true,
-    }
-);
+    
+});
 
 export default Usuario;

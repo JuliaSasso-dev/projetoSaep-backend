@@ -1,8 +1,8 @@
 import { Router } from 'express';
-import { me } from '../controllers/usuario.controller.js';
-import auth from '../middlewares/auth.middleware.js';
+import { getMe } from '../controllers/usuario.controller.js';
+import { requireAuth } from '../middlewares/auth.middleware.js';
 
 const router = Router();
-router.get('/me', auth, me);
+router.get('/me', requireAuth, getMe);
 
 export default router;

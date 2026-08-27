@@ -1,56 +1,57 @@
-import db from '../models/index.js';
+import { Atividade, Usuario, Curtida, Comentario } from '../models/index.js';
 
-const { Activity, User, Like, Comment } = db;
+const POR_PAGINA = 4;
 
-export const list = async (req, res) => {
-  const { type, page = 1 } = req.query;
-  const limit = 4;
-  const offset = (page - 1) * limit;
+export async function listar(req, res) {
+  try {
+    const { tipo, pagina = 1 } = req.query;
+    const paginaAtual = Number(pagina);
 
-  const where = type ? { type } : {};
+    const where = tipo ? { tipo } : {};
 
-  const { rows, count } = await Activity.findAndCountAll({
-    where,
-    limit,
-    offset,
-    order: [['createdAt', 'DESC']],
-    include: [
-      { model: User, attributes: ['id', 'name', 'profileImage'] },
-      { model: Like },
-      { model: Comment },
-    ],
-  });
+    const { count, rows } = await Atividade.findAndCountAll({
+      where,
+      include: [Usuario],
+      order: [['createdAt', 'DESC']],
+      limit: POR_PAGINA,
+      offset: (paginaAtual - 1) * POR_PAGINA,
+    });
 
-  const data = rows.map((a) => ({
-    id: a.id,
-    type: a.type,
-    distanceKm: (a.distance / 1000).toFixed(1),
-    durationHours: (a.duration / 60).toFixed(2),
-    calories: a.calories,
-    user: a.User,
-    likesCount: a.Likes.length,
-    commentsCount: a.Comments.length,
-    createdAt: a.createdAt,
-  }));
+    const atividadesFormatadas = await Promise.all(
+      rows.map(async (atividade) => {
+        const totalCurtidas = await Curtida.count({ where: { atividade_id: atividade.id } });
+        const totalComentarios = await Comentario.count({ where: { atividade_id: atividade.id } });
 
-  res.json({ data, total: count, totalPages: Math.ceil(count / limit) });
-};
+        let curtidoPeloUsuario = false;
+        if (req.usuarioId) {
+          const curtida = await Curtida.findOne({
+            where: { atividade_id: atividade.id, usuario_id: req.usuarioId },
+          });
+          curtidoPeloUsuario = !!curtida;
+        }
 
-export const create = async (req, res) => {
-  const { type, distance, duration, calories } = req.body;
-  const missing = [];
-  if (!type) missing.push('type');
-  if (!distance) missing.push('distance');
-  if (!duration) missing.push('duration');
-  if (!calories) missing.push('calories');
+        return {
+          id: atividade.id,
+          tipo: atividade.tipo,
+          distanciaKm: atividade.distancia_percorrida / 1000,
+          duracaoHoras: (atividade.duracao_atividade / 60).toFixed(1),
+          calorias: atividade.quantidade_calorias,
+          createdAt: atividade.createdAt,
+          usuario: { nome: atividade.Usuario.nome, imagem: atividade.Usuario.imagem },
+          totalCurtidas,
+          totalComentarios,
+          curtidoPeloUsuario,
+        };
+      })
+    );
 
-  if (missing.length) {
-    return res.status(400).json({ missing, message: 'Campo obrigatório' });
+    res.json({
+      atividades: atividadesFormatadas,
+      totalPaginas: Math.ceil(count / POR_PAGINA),
+      paginaAtual,
+    });
+  } catch (erro) {
+    console.error('Erro ao listar atividades:', erro);
+    res.status(500).json({ erro: 'erro ao buscar atividades' });
   }
-
-  const activity = await Activity.create({
-    type, distance, duration, calories, userId: req.userId,
-  });
-
-  res.status(201).json(activity);
-};
+}

@@ -1,15 +1,17 @@
-export default (sequelize, DataTypes) => {
-  const Comment = sequelize.define('Comment', {
-    text: { type: DataTypes.STRING, allowNull: false },
+import { DataTypes } from "sequelize";
+import sequelize from "../config/database.js";
+
+const Comentario = sequelize.define(
+  'Comentario', {
+    texto: {
+      type: DataTypes.STRING,
+      allowNull: false,
+      validate: {len: [3, 500] },
+    },
+
   }, {
     tableName: 'comentarios',
     timestamps: true,
-  });
+});
 
-  Comment.associate = (models) => {
-    Comment.belongsTo(models.User, { foreignKey: 'userId' });
-    Comment.belongsTo(models.Activity, { foreignKey: 'activityId' });
-  };
-
-  return Comment;
-};
+export default Comentario;
