@@ -1,4 +1,3 @@
-// src/seeders/importCsv.js
 import fs from 'fs';
 import path from 'path';
 import { fileURLToPath } from 'url';
@@ -9,7 +8,6 @@ import { sequelize, Usuario, Atividade } from '../models/index.js';
 const __filename = fileURLToPath(import.meta.url);
 const __dirname = path.dirname(__filename);
 
-// ... resto do arquivo continua igual
 
 async function importarUsuarios() {
     const caminho = path.join(__dirname, 'data', 'usuario.csv');

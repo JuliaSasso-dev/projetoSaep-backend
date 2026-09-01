@@ -1,8 +1,8 @@
 import { Router } from 'express';
 import { listar } from '../controllers/atividade.controller.js';
-import { optionAuth } from '../middlewares/auth.middleware.js';
+import { autenticar} from '../middlewares/auth.middleware.js';
 
 const router = Router();
-router.get('/', optionAuth, listar);
+router.get('/', autenticar, listar);
 
 export default router;

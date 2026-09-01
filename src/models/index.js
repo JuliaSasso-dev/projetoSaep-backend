@@ -6,7 +6,7 @@ import Comentario from "./comentario.model.js";
 
 
 Usuario.hasMany(Atividade, {foreignKey: 'usuario_id'});
-Atividade.belongsTo(Usuario, {foreignKey: 'empresa_id'});
+Atividade.belongsTo(Usuario, {foreignKey: 'usuario_id'});
 
 Atividade.hasMany(Curtida, {foreignKey: 'atividade_id', onDelete: 'CASCADE'});
 Curtida.belongsTo(Atividade, {foreignKey: 'atividade_id'});

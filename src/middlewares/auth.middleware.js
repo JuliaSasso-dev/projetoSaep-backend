@@ -1,30 +1,31 @@
 import jwt from 'jsonwebtoken';
 
-export function requireAuth(req, res, next) {
+export function autenticar(req, res, next) {
   const authHeader = req.headers.authorization;
+
   if (!authHeader) {
-    return res.status(401).json({erro: 'não autenticado'});
+    return next(); 
   }
 
-  const token = authHeader.replace('Bearer ', '');
+  const [, token] = authHeader.split(' '); 
+
+  if (!token) {
+    return next();
+  }
+
   try {
     const payload = jwt.verify(token, process.env.JWT_SECRET);
     req.usuarioId = payload.id;
-    next();
   } catch {
-    return res.status(401).json({ erro: 'token inválido'});
+    
   }
+
+  next();
 }
 
-export function optionAuth(req, res, next) {
-  const authHeader = req.headers.authorization;
-  if (!authHeader) return next();
-  const token = authHeader.replace('Bearer ', '');
-  try {
-    const payload = jwt.verify(token, process.env.JWT_SECRET);
-    req.usuarioId = payload.id;
-  } catch {
-
+export function exigirAutenticacao(req, res, next) {
+  if (!req.usuarioId) {
+    return res.status(401).json({ erro: 'faça login para continuar' });
   }
   next();
 }

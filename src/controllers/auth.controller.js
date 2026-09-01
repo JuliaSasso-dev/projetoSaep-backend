@@ -30,7 +30,7 @@ export async function login(req, res) {
     usuario: {
       id: usuario.id,
       nome: usuario.nome,
-      foto_perfil: usuario.foto_perfil,
+      imagem: usuario.imagem,
     },
   });
 }
